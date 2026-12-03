@@ -1,0 +1,30 @@
+# Configurações do Projeto - Buscador de Produtos
+title: "🔎 Buscador de Produtos"
+description: "Aplicação desktop em Python (Tkinter) para busca inteligente de produtos, ranking probabilístico de lojas e geração de relatórios HTML com foco em Caicó/RN e região do Seridó."
+lang: pt-BR
+
+# Tema do GitHub Pages
+theme: jekyll-theme-cayman
+# ou utilize: remote_theme: pages-themes/minimal@v0.2.0
+
+# Informações do Repositório e Autor
+author:
+  name: "Manutenção / Desenvolvedor"
+  location: "Caicó, RN - Brasil"
+
+# Configurações de Build
+markdown: kramdown
+highlighter: rouge
+
+# Plugins suportados pelo GitHub Pages
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+# Arquivos a serem ignorados na publicação do site
+exclude:
+  - "*.py"
+  - "resultados_busca.html"
+  - "__pycache__/"
+  - "venv/"
+  - ".gitignore"
