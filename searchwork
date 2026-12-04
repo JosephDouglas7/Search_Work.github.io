@@ -775,13 +775,6 @@ def iniciar_interface():
     combo_cidade.current(0)
     combo_cidade.pack(fill=tk.X, pady=(3, 10))
 
-    ttk.Label(
-        container,
-        text="🛠️ Contato de manutenção: 996688284",font=("Segoe UI", 10, "bold")
-        
-    ).pack(anchor="w")
-    
-
     def ao_clicar_buscar():
         produto = ent_produto.get().strip()
         marca = ent_marca.get().strip()
