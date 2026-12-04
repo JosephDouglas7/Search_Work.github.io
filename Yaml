@@ -1,1 +1,223 @@
+app:
+  nome: Buscador de Produtos
+  versao: "1.0.0"
+  descricao: Configuracao de regioes, lojas, criterios de ranking, categorias de produtos e geracao de links de busca.
+  arquivo_saida_relatorio: resultados_busca.html
 
+localizacao:
+  cidade_referencia: Caicó RN
+  cidades:
+    - Caicó RN
+    - Natal RN
+    - Mossoró RN
+    - João Pessoa PB
+    - Recife PE
+    - São Fernando RN
+    - Timbaúba dos Batistas RN
+    - São José do Seridó RN
+    - Cruzeta RN
+    - Jardim do Seridó RN
+    - São João do Sabugi RN
+    - Serra Negra do Norte RN
+    - Jucurutu RN
+    - Florânia RN
+    - Ouro Branco RN
+    - Várzea PB
+  cidades_proximas_caico:
+    - Caicó RN
+    - São Fernando RN
+    - Timbaúba dos Batistas RN
+    - São José do Seridó RN
+    - Cruzeta RN
+    - Jardim do Seridó RN
+    - São João do Sabugi RN
+    - Serra Negra do Norte RN
+    - Jucurutu RN
+    - Florânia RN
+    - Ouro Branco RN
+    - Várzea PB
+
+lojas:
+  lista:
+    - Mercado Livre
+    - OLX
+    - Amazon
+    - Magazine Luiza
+    - Casas Bahia
+    - KaBuM!
+    - AliExpress
+    - Americanas
+    - Shopee
+    - Pichau
+    - Carrefour
+
+  perfis:
+    Mercado Livre:
+      proximidade_caico: 78
+      entrega_rapida: 86
+      menor_preco: 82
+      escopo: local_e_nacional
+      url_template: "https://lista.mercadolivre.com.br/{termo_local_hifen}_PriceRange_0-{preco_inteiro}"
+    OLX:
+      proximidade_caico: 95
+      entrega_rapida: 84
+      menor_preco: 88
+      escopo: local_e_nacional
+      url_template: "https://www.olx.com.br/brasil?q={termo_local_plus}&pe={preco_inteiro}"
+    Amazon:
+      proximidade_caico: 62
+      entrega_rapida: 85
+      menor_preco: 78
+      escopo: nacional
+      url_template: "https://www.amazon.com.br/s?k={termo_produto_plus}&rh=p_36%3A0-{preco_centavos}"
+    Magazine Luiza:
+      proximidade_caico: 76
+      entrega_rapida: 77
+      menor_preco: 74
+      escopo: nacional
+      url_template: "https://www.magazineluiza.com.br/busca/{termo_produto_hifen}/"
+    Casas Bahia:
+      proximidade_caico: 68
+      entrega_rapida: 70
+      menor_preco: 73
+      escopo: nacional
+      url_template: "https://www.casasbahia.com.br/busca/{termo_produto_hifen}/"
+    KaBuM!:
+      proximidade_caico: 50
+      entrega_rapida: 68
+      menor_preco: 84
+      escopo: nacional
+      url_template: "https://www.kabum.com.br/busca/{termo_produto_hifen}"
+    AliExpress:
+      proximidade_caico: 30
+      entrega_rapida: 45
+      menor_preco: 92
+      escopo: nacional
+      url_template: "https://www.aliexpress.com/wholesale?SearchText={termo_produto_plus}"
+    Americanas:
+      proximidade_caico: 58
+      entrega_rapida: 62
+      menor_preco: 72
+      escopo: nacional
+      url_template: "https://www.americanas.com.br/busca/{termo_produto_hifen}"
+    Shopee:
+      proximidade_caico: 55
+      entrega_rapida: 66
+      menor_preco: 90
+      escopo: nacional
+      url_template: "https://shopee.com.br/search?keyword={termo_produto_plus}"
+    Pichau:
+      proximidade_caico: 48
+      entrega_rapida: 65
+      menor_preco: 85
+      escopo: nacional
+      url_template: "https://www.pichau.com.br/search?q={termo_produto_plus}"
+    Carrefour:
+      proximidade_caico: 52
+      entrega_rapida: 64
+      menor_preco: 75
+      escopo: nacional
+      url_template: "https://www.carrefour.com.br/busca/{termo_produto_hifen}"
+
+categorias_produto:
+  informatica_eletronicos:
+    palavras_chave:
+      - celular
+      - notebook
+      - computador
+      - hardware
+      - placa
+      - mouse
+      - teclado
+      - monitor
+    prioridade_lojas:
+      - KaBuM!
+      - Pichau
+      - Amazon
+      - Mercado Livre
+    pesos_criterios:
+      proximo_caico: 0.20
+      entrega_rapida: 0.35
+      menor_preco: 0.45
+
+  eletrodomesticos:
+    palavras_chave:
+      - geladeira
+      - fogão
+      - micro-ondas
+      - microondas
+      - tv
+      - eletrodoméstico
+    prioridade_lojas:
+      - Carrefour
+      - Casas Bahia
+      - Magazine Luiza
+      - Mercado Livre
+    pesos_criterios:
+      proximo_caico: 0.40
+      entrega_rapida: 0.35
+      menor_preco: 0.25
+
+  geral:
+    palavras_chave: []
+    prioridade_lojas:
+      - Mercado Livre
+      - Shopee
+      - Amazon
+      - OLX
+      - AliExpress
+    pesos_criterios:
+      proximo_caico: 0.30
+      entrega_rapida: 0.30
+      menor_preco: 0.40
+
+ranking:
+  composicao_score:
+    peso_criterios: 0.75
+    peso_aderencia_produto: 0.25
+  aderencia_produto:
+    score_base_prioridade: 96.0
+    decaimento_por_posicao: 8.0
+    score_minimo_prioridade: 60.0
+    score_fora_prioridade: 45.0
+  bonus_proximidade:
+    caico_rn: 8.0
+    cidades_proximas_caico: 4.0
+    limite_maximo_score: 100.0
+  ajustes_faixa_preco:
+    - condicao: "<= 300"
+      criterio_afetado: menor_preco
+      bonus: 5.0
+      lojas:
+        - Shopee
+        - AliExpress
+        - Mercado Livre
+    - condicao: ">= 2500"
+      criterio_afetado: entrega_rapida
+      bonus: 4.0
+      lojas:
+        - Amazon
+        - Magazine Luiza
+        - Mercado Livre
+        - KaBuM!
+  softmax:
+    temperatura: 10.0
+    soma_total_percentual: 100.0
+
+interface:
+  titulo: "🔎 Buscador de Produtos"
+  largura: 450
+  altura: 575
+  redimensionavel: false
+  tema_ttk: clam
+  cor_primaria: "#1769e0"
+  cor_primaria_hover: "#1151b3"
+  navegador_preferencial: chrome
+  caminhos_chrome:
+    - 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+    - 'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe'
+    - '%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe'
+    - '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    - '/usr/bin/google-chrome'
+    - '/usr/bin/chromium'
+    - '/usr/bin/chromium-browser'
