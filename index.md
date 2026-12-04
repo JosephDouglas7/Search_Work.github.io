@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Buscador de Produtos
+title: Search Work
 ---
 
 # Search Work
