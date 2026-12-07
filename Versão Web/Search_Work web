@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔎 Buscador de Produtos — PyScript</title>
+
+  <!-- PyScript (versão estável via CDN) -->
+  <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css" />
+  <script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      background: #f3f5f8;
+      color: #243040;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .cabecalho {
+      padding: 24px;
+      margin-bottom: 20px;
+      color: #ffffff;
+      background: #1769e0;
+      border-radius: 16px;
+    }
+
+    .cabecalho h1 {
+      margin: 0 0 6px 0;
+      font-size: 24px;
+    }
+
+    .cabecalho p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 14px;
+    }
+
+    .card {
+      padding: 22px;
+      margin-bottom: 20px;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid #dce2ea;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .campo label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #243040;
+    }
+
+    .campo input,
+    .campo select {
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #243040;
+    }
+
+    .campo input:focus,
+    .campo select:focus {
+      outline: none;
+      border-color: #1769e0;
+      box-shadow: 0 0 0 3px rgba(23, 105, 224, 0.14);
+    }
+
+    .acoes {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-buscar {
+      padding: 12px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #1769e0;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-buscar:hover {
+      background: #1151b3;
+    }
+
+    .alerta {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .alerta.erro {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .alerta.info {
+      display: block;
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    #resultado-area {
+      display: none;
+    }
+
+    .resumo-linha {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .ranking-box h2 {
+      margin: 0 0 10px 0;
+      font-size: 18px;
+    }
+
+    .melhor-banner {
+      margin: 0 0 18px 0;
+      padding: 12px 14px;
+      background: #eef5ff;
+      border-left: 4px solid #1769e0;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .destaque-nome {
+      color: #1769e0;
+      font-weight: 700;
+    }
+
+    .barra-linha {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .barra-linha:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .barra-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .barra-titulo {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pos {
+      color: #64748b;
+      font-weight: 700;
+      min-width: 24px;
+    }
+
+    .badge {
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .motivo {
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    .pontuacao {
+      font-weight: 700;
+      color: #243040;
+      font-size: 15px;
+    }
+
+    .barra-trilha {
+      width: 100%;
+      height: 12px;
+      background: #e9eef5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .barra-preenchimento {
+      height: 100%;
+      background: #64748b;
+      border-radius: 999px;
+    }
+
+    .barra-linha.melhor .barra-preenchimento {
+      background: #1769e0;
+    }
+
+    .criterios-detalhe {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .lojas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .loja {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 18px;
+      color: #243040;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1px solid #dce2ea;
+      border-radius: 12px;
+      transition: 0.2s;
+    }
+
+    .loja:hover {
+      border-color: #1769e0;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.11);
+    }
+
+    .loja small {
+      color: #1769e0;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="cabecalho">
+      <h1>🔎 Buscador de Produtos</h1>
+      <p>Preencha os filtros abaixo para gerar links de busca e calcular a probabilidade por loja direto no navegador.</p>
+    </section>
+
+    <section class="card">
+      <div class="form-grid">
+        <div class="campo">
+          <label for="ent-produto">📦 Produto *</label>
+          <input id="ent-produto" type="text" placeholder="Ex.: Notebook, Geladeira, Fone..." />
+        </div>
+
+        <div class="campo">
+          <label for="ent-marca">🏷️ Marca (opcional)</label>
+          <input id="ent-marca" type="text" placeholder="Ex.: Samsung, Dell, JBL..." />
+        </div>
+
+        <div class="campo">
+          <label for="ent-preco">💰 Preço Máximo (R$) *</label>
+          <input id="ent-preco" type="text" placeholder="Ex.: 2500 ou 2500,00" />
+        </div>
+
+        <div class="campo">
+          <label for="combo-cidade">📍 Cidade da Busca *</label>
+          <select id="combo-cidade"></select>
+        </div>
+      </div>
+
+      <div class="acoes">
+        <button id="btn-buscar" class="btn-buscar" type="button">🚀 Gerar Pesquisa</button>
+      </div>
+
+      <div id="alerta" class="alerta"></div>
+    </section>
+
+    <div id="resultado-area">
+      <section class="card" id="resumo-box"></section>
+
+      <section class="card ranking-box">
+        <h2>📊 Probabilidade por loja (Próximo de Caicó • Entrega rápida • Menor preço)</h2>
+        <div id="ranking-conteudo"></div>
+      </section>
+
+      <section class="lojas" id="lojas-grid"></section>
+    </div>
+  </main>
+
+  <script type="py">
+    import html as html_lib
+    import math
+    from urllib.parse import quote, quote_plus
+    from pyscript import document
+    from pyodide.ffi import create_proxy
+
+    CIDADES = [
+        "Caicó RN",
+        "Natal RN",
+        "Mossoró RN",
+        "João Pessoa PB",
+        "Recife PE",
+        "São Fernando RN",
+        "Timbaúba dos Batistas RN",
+        "São José do Seridó RN",
+        "Cruzeta RN",
+        "Jardim do Seridó RN",
+        "São João do Sabugi RN",
+        "Serra Negra do Norte RN",
+        "Jucurutu RN",
+        "Florânia RN",
+        "Ouro Branco RN",
+        "Várzea PB",
+    ]
+
+    CIDADES_PROXIMAS_CAICO = {
+        "Caicó RN",
+        "São Fernando RN",
+        "Timbaúba dos Batistas RN",
+        "São José do Seridó RN",
+        "Cruzeta RN",
+        "Jardim do Seridó RN",
+        "São João do Sabugi RN",
+        "Serra Negra do Norte RN",
+        "Jucurutu RN",
+        "Florânia RN",
+        "Ouro Branco RN",
+        "Várzea PB",
+    }
+
+    TODAS_LOJAS = [
+        "Mercado Livre",
+        "OLX",
+        "Amazon",
+        "Magazine Luiza",
+        "Casas Bahia",
+        "KaBuM!",
+        "AliExpress",
+        "Americanas",
+        "Shopee",
+        "Pichau",
+        "Carrefour",
+    ]
+
+    PERFIL_LOJAS = {
+        "Mercado Livre": {
+            "proximidade_caico": 78,
+            "entrega_rapida": 86,
+            "menor_preco": 82,
+        },
+        "OLX": {
+            "proximidade_caico": 95,
+            "entrega_rapida": 84,
+            "menor_preco": 88,
+        },
+        "Amazon": {
+            "proximidade_caico": 62,
+            "entrega_rapida": 85,
+            "menor_preco": 78,
+        },
+        "Magazine Luiza": {
+            "proximidade_caico": 76,
+            "entrega_rapida": 77,
+            "menor_preco": 74,
+        },
+        "Casas Bahia": {
+            "proximidade_caico": 68,
+            "entrega_rapida": 70,
+            "menor_preco": 73,
+        },
+        "KaBuM!": {
+            "proximidade_caico": 50,
+            "entrega_rapida": 68,
+            "menor_preco": 84,
+        },
+        "AliExpress": {
+            "proximidade_caico": 30,
+            "entrega_rapida": 45,
+            "menor_preco": 92,
+        },
+        "Americanas": {
+            "proximidade_caico": 58,
+            "entrega_rapida": 62,
+            "menor_preco": 72,
+        },
+        "Shopee": {
+            "proximidade_caico": 55,
+            "entrega_rapida": 66,
+            "menor_preco": 90,
+        },
+        "Pichau": {
+            "proximidade_caico": 48,
+            "entrega_rapida": 65,
+            "menor_preco": 85,
+        },
+        "Carrefour": {
+            "proximidade_caico": 52,
+            "entrega_rapida": 64,
+            "menor_preco": 75,
+        },
+    }
+
+    def obter_prioridade_produto(produto):
+        termo = produto.lower()
+
+        if any(
+            p in termo
+            for p in [
+                "celular",
+                "notebook",
+                "computador",
+                "hardware",
+                "placa",
+                "mouse",
+                "teclado",
+                "monitor",
+            ]
+        ):
+            return ["KaBuM!", "Pichau", "Amazon", "Mercado Livre"]
+
+        if any(
+            p in termo
+            for p in [
+                "geladeira",
+                "fogão",
+                "micro-ondas",
+                "microondas",
+                "tv",
+                "eletrodoméstico",
+            ]
+        ):
+            return ["Carrefour", "Casas Bahia", "Magazine Luiza", "Mercado Livre"]
+
+        return ["Mercado Livre", "Shopee", "Amazon", "OLX", "AliExpress"]
+
+    def obter_pesos_criterios(produto):
+        termo = produto.lower()
+
+        if any(
+            p in termo
+            for p in [
+                "geladeira",
+                "fogão",
+                "micro-ondas",
+                "microondas",
+                "tv",
+                "eletrodoméstico",
+            ]
+        ):
+            return {
+                "proximo_caico": 0.40,
+                "entrega_rapida": 0.35,
+                "menor_preco": 0.25,
+            }
+
+        if any(
+            p in termo
+            for p in [
+                "celular",
+                "notebook",
+                "computador",
+                "hardware",
+                "placa",
+                "mouse",
+                "teclado",
+                "monitor",
+            ]
+        ):
+            return {
+                "proximo_caico": 0.20,
+                "entrega_rapida": 0.35,
+                "menor_preco": 0.45,
+            }
+
+        return {
+            "proximo_caico": 0.30,
+            "entrega_rapida": 0.30,
+            "menor_preco": 0.40,
+        }
+
+    def gerar_links(produto, marca, preco_maximo, cidades):
+        termo_produto = " ".join(parte for parte in [produto, marca] if parte).strip()
+        preco_centavos = int(preco_maximo * 100)
+        links = []
+
+        for cidade in cidades:
+            termo_local = f"{termo_produto} {cidade}".strip()
+
+            links.extend(
+                [
+                    {
+                        "loja": "Mercado Livre",
+                        "cidade": cidade,
+                        "url": (
+                            "https://lista.mercadolivre.com.br/"
+                            f"{quote(termo_local.replace(' ', '-'))}"
+                            f"_PriceRange_0-{int(preco_maximo)}"
+                        ),
+                    },
+                    {
+                        "loja": "OLX",
+                        "cidade": cidade,
+                        "url": (
+                            "https://www.olx.com.br/brasil"
+                            f"?q={quote_plus(termo_local)}"
+                            f"&pe={int(preco_maximo)}"
+                        ),
+                    },
+                ]
+            )
+
+        links_nacionais = [
+            {
+                "loja": "Amazon",
+                "url": (
+                    "https://www.amazon.com.br/s"
+                    f"?k={quote_plus(termo_produto)}"
+                    f"&rh=p_36%3A0-{preco_centavos}"
+                ),
+            },
+            {
+                "loja": "Magazine Luiza",
+                "url": (
+                    "https://www.magazineluiza.com.br/busca/"
+                    f"{quote(termo_produto.replace(' ', '-'))}/"
+                ),
+            },
+            {
+                "loja": "Casas Bahia",
+                "url": (
+                    "https://www.casasbahia.com.br/busca/"
+                    f"{quote(termo_produto.replace(' ', '-'))}/"
+                ),
+            },
+            {
+                "loja": "KaBuM!",
+                "url": (
+                    "https://www.kabum.com.br/busca/"
+                    f"{quote(termo_produto.replace(' ', '-'))}"
+                ),
+            },
+            {
+                "loja": "AliExpress",
+                "url": (
+                    "https://www.aliexpress.com/wholesale"
+                    f"?SearchText={quote_plus(termo_produto)}"
+                ),
+            },
+            {
+                "loja": "Americanas",
+                "url": (
+                    "https://www.americanas.com.br/busca/"
+                    f"{quote(termo_produto.replace(' ', '-'))}"
+                ),
+            },
+            {
+                "loja": "Shopee",
+                "url": (
+                    "https://shopee.com.br/search"
+                    f"?keyword={quote_plus(termo_produto)}"
+                ),
+            },
+            {
+                "loja": "Pichau",
+                "url": (
+                    "https://www.pichau.com.br/search"
+                    f"?q={quote_plus(termo_produto)}"
+                ),
+            },
+            {
+                "loja": "Carrefour",
+                "url": (
+                    "https://www.carrefour.com.br/busca/"
+                    f"{quote(termo_produto.replace(' ', '-'))}"
+                ),
+            },
+        ]
+
+        for item in links_nacionais:
+            item["cidade"] = "Loja nacional"
+            links.append(item)
+
+        return links
+
+    def calcular_ranking_lojas(produto, links, preco_maximo=None):
+        prioridade = obter_prioridade_produto(produto)
+        pesos = obter_pesos_criterios(produto)
+
+        contagem_links = {}
+        cidades_por_loja = {}
+        for item in links:
+            loja = item["loja"]
+            contagem_links[loja] = contagem_links.get(loja, 0) + 1
+            cidades_por_loja.setdefault(loja, set()).add(item["cidade"])
+
+        ranking = []
+        for loja in TODAS_LOJAS:
+            perfil = PERFIL_LOJAS.get(
+                loja,
+                {"proximidade_caico": 50, "entrega_rapida": 50, "menor_preco": 50},
+            )
+
+            score_caico = float(perfil["proximidade_caico"])
+            score_entrega = float(perfil["entrega_rapida"])
+            score_preco = float(perfil["menor_preco"])
+
+            cidades_loja = cidades_por_loja.get(loja, set())
+            if "Caicó RN" in cidades_loja:
+                score_caico = min(100.0, score_caico + 8.0)
+            elif any(c in CIDADES_PROXIMAS_CAICO for c in cidades_loja):
+                score_caico = min(100.0, score_caico + 4.0)
+
+            if preco_maximo is not None:
+                if preco_maximo <= 300 and loja in {"Shopee", "AliExpress", "Mercado Livre"}:
+                    score_preco = min(100.0, score_preco + 5.0)
+                elif preco_maximo >= 2500 and loja in {
+                    "Amazon",
+                    "Magazine Luiza",
+                    "Mercado Livre",
+                    "KaBuM!",
+                }:
+                    score_entrega = min(100.0, score_entrega + 4.0)
+
+            if loja in prioridade:
+                idx = prioridade.index(loja)
+                aderencia_produto = max(60.0, 96.0 - idx * 8.0)
+                motivo = f'Alta aderência para "{produto}"'
+            else:
+                aderencia_produto = 45.0
+                motivo = "Opção complementar de catálogo"
+
+            nota_criterios = (
+                score_caico * pesos["proximo_caico"]
+                + score_entrega * pesos["entrega_rapida"]
+                + score_preco * pesos["menor_preco"]
+            )
+
+            score_composto = round(0.75 * nota_criterios + 0.25 * aderencia_produto, 1)
+
+            ranking.append(
+                {
+                    "loja": loja,
+                    "probabilidade": 0.0,
+                    "score_composto": score_composto,
+                    "score_caico": round(score_caico, 1),
+                    "score_entrega": round(score_entrega, 1),
+                    "score_preco": round(score_preco, 1),
+                    "qtd_links": contagem_links.get(loja, 0),
+                    "motivo": motivo,
+                }
+            )
+
+        temperatura = 10.0
+        max_score = max(item["score_composto"] for item in ranking)
+        pesos_exp = [
+            math.exp((item["score_composto"] - max_score) / temperatura) for item in ranking
+        ]
+        soma_exp = sum(pesos_exp)
+
+        for item, w_exp in zip(ranking, pesos_exp):
+            item["probabilidade"] = round((w_exp / soma_exp) * 100.0, 1)
+
+        ranking.sort(
+            key=lambda r: (-r["probabilidade"], -r["score_composto"], -r["qtd_links"], r["loja"])
+        )
+        if ranking:
+            diferenca = round(100.0 - sum(r["probabilidade"] for r in ranking), 1)
+            ranking[0]["probabilidade"] = round(ranking[0]["probabilidade"] + diferenca, 1)
+
+        return ranking
+
+    def classificar_links(produto, links, preco_maximo=None):
+        ranking = calcular_ranking_lojas(produto, links, preco_maximo=preco_maximo)
+        ordem = {item["loja"]: indice for indice, item in enumerate(ranking)}
+
+        return sorted(
+            links,
+            key=lambda item: ordem.get(item["loja"], len(ranking)),
+        )
+
+    def mostrar_alerta(mensagem, tipo="erro"):
+        alerta = document.getElementById("alerta")
+        alerta.textContent = mensagem
+        alerta.className = f"alerta {tipo}"
+
+    def esconder_alerta():
+        alerta = document.getElementById("alerta")
+        alerta.textContent = ""
+        alerta.className = "alerta"
+
+    def renderizar_resultados(produto, marca, preco, links, contato_manutencao=""):
+        ranking = calcular_ranking_lojas(produto, links, preco_maximo=preco)
+        pesos = obter_pesos_criterios(produto)
+        melhor_loja = ranking[0] if ranking else None
+
+        produto_seguro = html_lib.escape(produto)
+        marca_segura = html_lib.escape(marca) if marca else "Qualquer marca"
+        contato_seguro = (
+            html_lib.escape(contato_manutencao) if contato_manutencao else "Não informado"
+        )
+        preco_formatado = (
+            f"{preco:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+        )
+
+        document.getElementById("resumo-box").innerHTML = f"""
+            <div class="resumo-linha">
+                <div><strong>Produto:</strong> {produto_seguro}</div>
+                <div><strong>Marca:</strong> {marca_segura}</div>
+                <div><strong>Preço máximo:</strong> R$ {preco_formatado}</div>
+                <div><strong>Total de links:</strong> {len(links)}</div>
+                <div><strong>Contato de manutenção:</strong> {contato_seguro}</div>
+            </div>
+        """
+
+        destaque_texto = (
+            f"Maior probabilidade de melhor escolha para <strong>{produto_seguro}</strong>: "
+            f"<span class='destaque-nome'>{html_lib.escape(melhor_loja['loja'])}</span> "
+            f"com <strong>{melhor_loja['probabilidade']:.1f}%</strong> de probabilidade "
+            f"(Pesos — Próximo de Caicó: {int(pesos['proximo_caico']*100)}%, "
+            f"Entrega rápida: {int(pesos['entrega_rapida']*100)}%, "
+            f"Menor preço: {int(pesos['menor_preco']*100)}%)"
+            if melhor_loja
+            else ""
+        )
+
+        linhas_barras = []
+        for pos, item in enumerate(ranking, start=1):
+            destaque_cls = " melhor" if pos == 1 else ""
+            badge = '<span class="badge">Maior probabilidade</span>' if pos == 1 else ""
+            largura_barra = min(100.0, max(2.0, item["probabilidade"] * 2.5))
+            linhas_barras.append(
+                f"""
+                <div class="barra-linha{destaque_cls}">
+                    <div class="barra-topo">
+                        <div class="barra-titulo">
+                            <span class="pos">#{pos}</span>
+                            <strong>{html_lib.escape(item['loja'])}</strong>
+                            {badge}
+                            <small class="motivo">• {html_lib.escape(item['motivo'])} ({item['qtd_links']} link(s))</small>
+                        </div>
+                        <span class="pontuacao">{item['probabilidade']:.1f}%</span>
+                    </div>
+                    <div class="barra-trilha">
+                        <div class="barra-preenchimento" style="width: {largura_barra:.1f}%;"></div>
+                    </div>
+                    <div class="criterios-detalhe">
+                        <span>Próximo de Caicó: <strong>{item['score_caico']:.0f}</strong></span>
+                        <span>Entrega rápida: <strong>{item['score_entrega']:.0f}</strong></span>
+                        <span>Menor preço: <strong>{item['score_preco']:.0f}</strong></span>
+                        <span>Índice geral: <strong>{item['score_composto']:.1f}/100</strong></span>
+                    </div>
+                </div>
+                """
+            )
+
+        document.getElementById("ranking-conteudo").innerHTML = f"""
+            <p class="melhor-banner">{destaque_texto}</p>
+            {''.join(linhas_barras)}
+        """
+
+        linhas_cards = []
+        for item in links:
+            url_segura = html_lib.escape(item["url"], quote=True)
+            linhas_cards.append(
+                f"""
+                <a href="{url_segura}" class="loja" target="_blank" rel="noopener noreferrer">
+                    <strong>{html_lib.escape(item['loja'])}</strong>
+                    <span>{html_lib.escape(item['cidade'])}</span>
+                    <small>Abrir pesquisa ↗</small>
+                </a>
+                """
+            )
+
+        document.getElementById("lojas-grid").innerHTML = "".join(linhas_cards)
+        document.getElementById("resultado-area").style.display = "block"
+
+    def ao_clicar_buscar(event):
+        esconder_alerta()
+
+        produto = document.getElementById("ent-produto").value.strip()
+        marca = document.getElementById("ent-marca").value.strip()
+        preco_raw = (
+            document.getElementById("ent-preco").value.strip().replace(".", "").replace(",", ".")
+        )
+        cidade_selecionada = document.getElementById("combo-cidade").value
+
+        if not produto:
+            mostrar_alerta("Por favor, digite o nome do produto.", "erro")
+            document.getElementById("ent-produto").focus()
+            return
+
+        if not preco_raw:
+            mostrar_alerta("Por favor, informe o preço máximo.", "erro")
+            document.getElementById("ent-preco").focus()
+            return
+
+        try:
+            preco = float(preco_raw)
+            if preco <= 0:
+                raise ValueError()
+        except ValueError:
+            mostrar_alerta(
+                "Digite um valor válido para o preço. Exemplo: 1500 ou 1500,50",
+                "erro",
+            )
+            document.getElementById("ent-preco").focus()
+            return
+
+        if cidade_selecionada == "Todas as Cidades":
+            cidades_busca = CIDADES.copy()
+        else:
+            cidades_busca = [cidade_selecionada]
+
+        links = gerar_links(produto, marca, preco, cidades_busca)
+        links = classificar_links(produto, links, preco_maximo=preco)
+        renderizar_resultados(produto, marca, preco, links)
+        mostrar_alerta(
+            f"Relatório gerado com {len(links)} pesquisas para \"{produto}\".",
+            "info",
+        )
+
+    # Popula o <select> de cidades
+    select_cidade = document.getElementById("combo-cidade")
+    for op in ["Todas as Cidades"] + CIDADES:
+        opt = document.createElement("option")
+        opt.value = op
+        opt.textContent = op
+        select_cidade.appendChild(opt)
+
+    proxy_buscar = create_proxy(ao_clicar_buscar)
+    document.getElementById("btn-buscar").addEventListener("click", proxy_buscar)
+  </script>
+</body>
+</html>
