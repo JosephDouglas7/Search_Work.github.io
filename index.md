@@ -20,6 +20,6 @@ title: Search Work
 - Ranking probabilístico por loja considerando proximidade de Caicó, entrega rápida e menor preço.
 - Geração de relatório HTML (`resultados_busca.html`) com abertura automática no Google Chrome.
 
-# contato para manutenção 
+# Contato para manutenção 
 
 **Telefone**: 996688284
