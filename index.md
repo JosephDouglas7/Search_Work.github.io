@@ -9,9 +9,7 @@ title: Search Work
 
 # Instruções de uso 
 
-**1.** Baixar o aplicativo pelo github ou pelo site de apresentação do app colocando o nome do app na URL 
-
-`Exemplo: https://josephdouglas7.github.io/Joseph_Douglas.github.io/searchwork` 
+**1.** Baixar o aplicativo pelo github (versão web ou versão desktop) 
 
 **2.** Baixar as bibliotecas que precisam para ser utilizado
 
