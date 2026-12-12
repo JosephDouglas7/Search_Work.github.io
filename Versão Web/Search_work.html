@@ -287,6 +287,119 @@
       color: #334155;
     }
 
+    /* NOVA SEÇÃO: Comparação Requisitos vs AHP */
+    .comp-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .comp-card {
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .comp-card.destaque-ahp {
+      background: #eef5ff;
+      border: 2px solid #1769e0;
+    }
+
+    .comp-card .criterio-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .comp-card.destaque-ahp .criterio-tag {
+      color: #1769e0;
+    }
+
+    .comp-card .loja-lider {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .comp-card .nota-detalhe {
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .tradeoff-box {
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-left: 4px solid #0ea5e9;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #334155;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .comp-tabela {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .comp-tabela th,
+    .comp-tabela td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .comp-tabela th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .mini-barra-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-barra-bg {
+      flex: 1;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 55px;
+    }
+
+    .mini-barra-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .fill-preco { background: #16a34a; }
+    .fill-entrega { background: #f59e0b; }
+    .fill-caico { background: #8b5cf6; }
+    .fill-ahp { background: #1769e0; }
+
+    .diff-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .diff-subiu { background: #dcfce7; color: #166534; }
+    .diff-desceu { background: #fee2e2; color: #991b1b; }
+    .diff-igual { background: #f1f5f9; color: #475569; }
+
     .melhor-banner {
       margin: 0 0 18px 0;
       padding: 12px 14px;
@@ -517,6 +630,9 @@
 
       <section class="card" id="ahp-resultado-box"></section>
 
+      <!-- NOVA SEÇÃO: Comparação dos Requisitos Isolados vs Síntese AHP -->
+      <section class="card" id="comparacao-requisitos-box"></section>
+
       <section class="card ranking-box">
         <h2>📊 Ranking Final de Decisão (Síntese AHP por Loja)</h2>
         <div id="ranking-conteudo"></div>
@@ -640,13 +756,6 @@
     }
 
     def calcular_ahp_criterios(a_preco_entrega, a_preco_caico, a_entrega_caico):
-        """
-        Calcula o vetor de prioridades (pesos), lambda_max, IC e RC
-        pelo método AHP (Analytic Hierarchy Process) para n = 3 critérios:
-        0: Menor Preço
-        1: Entrega Rápida
-        2: Próximo de Caicó
-        """
         matriz = [
             [1.0, a_preco_entrega, a_preco_caico],
             [1.0 / a_preco_entrega, 1.0, a_entrega_caico],
@@ -656,22 +765,18 @@
         n = 3
         somas_colunas = [sum(matriz[i][j] for i in range(n)) for j in range(n)]
 
-        # Matriz normalizada e vetor de prioridades (autovetor aproximado)
         matriz_norm = [
             [matriz[i][j] / somas_colunas[j] for j in range(n)]
             for i in range(n)
         ]
         pesos_vetor = [sum(matriz_norm[i]) / n for i in range(n)]
 
-        # Cálculo do autovalor máximo (lambda_max)
         aw = [
             sum(matriz[i][j] * pesos_vetor[j] for j in range(n))
             for i in range(n)
         ]
         lambda_max = sum(aw[i] / pesos_vetor[i] for i in range(n)) / n
 
-        # Índice de Consistência (IC) e Razão de Consistência (RC)
-        # Para n = 3, o Índice Randômico (IR) de Saaty é 0.58
         ic = max(0.0, (lambda_max - n) / (n - 1))
         ir = 0.58
         rc = ic / ir
@@ -873,14 +978,12 @@
                 aderencia_produto = 45.0
                 motivo = "Opção complementar de catálogo"
 
-            # Agregação AHP (Pesos vindos da matriz par a par do usuário)
             nota_ahp = (
                 score_preco * pesos["menor_preco"]
                 + score_entrega * pesos["entrega_rapida"]
                 + score_caico * pesos["proximo_caico"]
             )
 
-            # Score composto combinando 85% síntese AHP + 15% aderência de categoria
             score_composto = round(0.85 * nota_ahp + 0.15 * aderencia_produto, 2)
 
             ranking.append(
@@ -897,7 +1000,6 @@
                 }
             )
 
-        # Normalização Softmax para probabilidade relativa de escolha
         temperatura = 8.0
         max_score = max(item["score_composto"] for item in ranking)
         pesos_exp = [
@@ -920,11 +1022,171 @@
     def classificar_links(produto, links, ahp_info, preco_maximo=None):
         ranking = calcular_ranking_lojas(produto, links, ahp_info, preco_maximo=preco_maximo)
         ordem = {item["loja"]: indice for indice, item in enumerate(ranking)}
+        return sorted(links, key=lambda item: ordem.get(item["loja"], len(ranking)))
 
-        return sorted(
-            links,
-            key=lambda item: ordem.get(item["loja"], len(ranking)),
-        )
+    def gerar_html_comparacao_requisitos(ranking, ahp_info):
+        """
+        Compara o desempenho das lojas em cada requisito isolado
+        (Menor Preço, Entrega Rápida, Proximidade a Caicó) frente à síntese AHP.
+        """
+        pesos = ahp_info["pesos"]
+        lider_preco = max(ranking, key=lambda x: x["score_preco"])
+        lider_entrega = max(ranking, key=lambda x: x["score_entrega"])
+        lider_caico = max(ranking, key=lambda x: x["score_caico"])
+        lider_ahp = ranking[0]
+
+        # Rankings isolados para calcular variação de posição em relação ao AHP
+        rank_preco = {
+            item["loja"]: pos
+            for pos, item in enumerate(
+                sorted(ranking, key=lambda x: -x["score_preco"]), start=1
+            )
+        }
+        rank_entrega = {
+            item["loja"]: pos
+            for pos, item in enumerate(
+                sorted(ranking, key=lambda x: -x["score_entrega"]), start=1
+            )
+        }
+        rank_caico = {
+            item["loja"]: pos
+            for pos, item in enumerate(
+                sorted(ranking, key=lambda x: -x["score_caico"]), start=1
+            )
+        }
+
+        # Análise textual de trade-off entre a vencedora AHP e os líderes isolados
+        insights = []
+        if lider_ahp["loja"] == lider_preco["loja"]:
+            insights.append(
+                f"<strong>{html_lib.escape(lider_ahp['loja'])}</strong> vence tanto no AHP quanto no critério isolado de <strong>Menor Preço</strong> ({lider_ahp['score_preco']:.1f}/100)."
+            )
+        else:
+            diff_p = lider_preco["score_preco"] - lider_ahp["score_preco"]
+            insights.append(
+                f"Em <strong>Menor Preço</strong>, <strong>{html_lib.escape(lider_preco['loja'])}</strong> lidera ({lider_preco['score_preco']:.1f}), "
+                f"mas perde no AHP por ter notas menores nos demais critérios; a vencedora AHP (<strong>{html_lib.escape(lider_ahp['loja'])}</strong>) "
+                f"cede apenas <strong>{diff_p:.1f} pts</strong> em preço para ganhar equilíbrio geral."
+            )
+
+        if lider_ahp["loja"] != lider_entrega["loja"]:
+            diff_e = lider_entrega["score_entrega"] - lider_ahp["score_entrega"]
+            insights.append(
+                f"Em <strong>Entrega Rápida</strong>, <strong>{html_lib.escape(lider_entrega['loja'])}</strong> marca {lider_entrega['score_entrega']:.1f} "
+                f"(diferença de {diff_e:+.1f} pts frente a {html_lib.escape(lider_ahp['loja'])})."
+            )
+
+        if lider_ahp["loja"] != lider_caico["loja"]:
+            diff_c = lider_caico["score_caico"] - lider_ahp["score_caico"]
+            insights.append(
+                f"Em <strong>Proximidade a Caicó</strong>, <strong>{html_lib.escape(lider_caico['loja'])}</strong> lidera ({lider_caico['score_caico']:.1f}), "
+                f"ficando {diff_c:.1f} pts à frente da escolha AHP neste requisito específico."
+            )
+
+        linhas_tabela = []
+        for pos_ahp, item in enumerate(ranking, start=1):
+            loja = item["loja"]
+            p_preco = rank_preco[loja]
+            p_entrega = rank_entrega[loja]
+            p_caico = rank_caico[loja]
+
+            # Média simples (sem pesos AHP) para evidenciar o impacto da ponderação
+            media_simples = (
+                item["score_preco"] + item["score_entrega"] + item["score_caico"]
+            ) / 3.0
+            delta_ahp = item["nota_ahp"] - media_simples
+
+            if delta_ahp > 0.5:
+                badge_delta = f'<span class="diff-badge diff-subiu">+{delta_ahp:.1f} vs média</span>'
+            elif delta_ahp < -0.5:
+                badge_delta = f'<span class="diff-badge diff-desceu">{delta_ahp:.1f} vs média</span>'
+            else:
+                badge_delta = f'<span class="diff-badge diff-igual">{delta_ahp:+.1f} vs média</span>'
+
+            linhas_tabela.append(
+                f"""
+                <tr>
+                    <td><strong>#{pos_ahp} {html_lib.escape(loja)}</strong></td>
+                    <td>
+                        <div class="mini-barra-wrap">
+                            <div class="mini-barra-bg"><div class="mini-barra-fill fill-preco" style="width:{item['score_preco']}%"></div></div>
+                            <span>{item['score_preco']:.0f} <small>(#{p_preco})</small></span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="mini-barra-wrap">
+                            <div class="mini-barra-bg"><div class="mini-barra-fill fill-entrega" style="width:{item['score_entrega']}%"></div></div>
+                            <span>{item['score_entrega']:.0f} <small>(#{p_entrega})</small></span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="mini-barra-wrap">
+                            <div class="mini-barra-bg"><div class="mini-barra-fill fill-caico" style="width:{item['score_caico']}%"></div></div>
+                            <span>{item['score_caico']:.0f} <small>(#{p_caico})</small></span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="mini-barra-wrap">
+                            <div class="mini-barra-bg"><div class="mini-barra-fill fill-ahp" style="width:{item['nota_ahp']}%"></div></div>
+                            <strong>{item['nota_ahp']:.1f}</strong>
+                        </div>
+                        <div style="margin-top:3px;">{badge_delta}</div>
+                    </td>
+                </tr>
+                """
+            )
+
+        return f"""
+            <h2>⚖️ Comparação: Requisitos Isolados vs. Decisão Ponderada (AHP)</h2>
+            <p class="ahp-desc">
+                Veja qual loja venceria se você considerasse apenas um requisito isoladamente (peso 100%) em comparação com a síntese multicritério do AHP:
+            </p>
+
+            <div class="comp-cards">
+                <div class="comp-card">
+                    <span class="criterio-tag">💰 Se fosse só Menor Preço</span>
+                    <span class="loja-lider">{html_lib.escape(lider_preco['loja'])}</span>
+                    <span class="nota-detalhe">Nota Preço: <strong>{lider_preco['score_preco']:.1f}/100</strong> • AHP: {lider_preco['nota_ahp']:.1f}</span>
+                </div>
+                <div class="comp-card">
+                    <span class="criterio-tag">⚡ Se fosse só Entrega Rápida</span>
+                    <span class="loja-lider">{html_lib.escape(lider_entrega['loja'])}</span>
+                    <span class="nota-detalhe">Nota Entrega: <strong>{lider_entrega['score_entrega']:.1f}/100</strong> • AHP: {lider_entrega['nota_ahp']:.1f}</span>
+                </div>
+                <div class="comp-card">
+                    <span class="criterio-tag">📍 Se fosse só Próximo de Caicó</span>
+                    <span class="loja-lider">{html_lib.escape(lider_caico['loja'])}</span>
+                    <span class="nota-detalhe">Nota Caicó: <strong>{lider_caico['score_caico']:.1f}/100</strong> • AHP: {lider_caico['nota_ahp']:.1f}</span>
+                </div>
+                <div class="comp-card destaque-ahp">
+                    <span class="criterio-tag">🏆 Escolha Equilibrada AHP</span>
+                    <span class="loja-lider">{html_lib.escape(lider_ahp['loja'])}</span>
+                    <span class="nota-detalhe">Score AHP: <strong>{lider_ahp['nota_ahp']:.1f}/100</strong> (Prob.: {lider_ahp['probabilidade']:.1f}%)</span>
+                </div>
+            </div>
+
+            <div class="tradeoff-box">
+                <strong>🔎 Análise de Trade-off (Compensação entre Requisitos):</strong><br/>
+                {"<br/>".join(insights)}
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="comp-tabela">
+                    <thead>
+                        <tr>
+                            <th>Posição AHP / Loja</th>
+                            <th>💰 Preço ({pesos['menor_preco']*100:.0f}%)</th>
+                            <th>⚡ Entrega ({pesos['entrega_rapida']*100:.0f}%)</th>
+                            <th>📍 Caicó ({pesos['proximo_caico']*100:.0f}%)</th>
+                            <th>🧮 Nota AHP (vs. Média Simples)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {''.join(linhas_tabela)}
+                    </tbody>
+                </table>
+            </div>
+        """
 
     def mostrar_alerta(mensagem, tipo="erro"):
         alerta = document.getElementById("alerta")
@@ -957,7 +1219,6 @@
             </div>
         """
 
-        # Bloco de Auditoria Matemática do AHP
         status_rc_cls = "rc-ok" if ahp_info["consistente"] else "rc-aviso"
         status_rc_txt = (
             "Consistente (RC ≤ 0,10)"
@@ -1023,6 +1284,11 @@
             </table>
         """
 
+        # Renderiza a nova comparação entre requisitos individuais vs AHP
+        document.getElementById("comparacao-requisitos-box").innerHTML = (
+            gerar_html_comparacao_requisitos(ranking, ahp_info)
+        )
+
         destaque_texto = (
             f"Decisão recomendada pelo AHP para <strong>{produto_seguro}</strong>: "
             f"<span class='destaque-nome'>{html_lib.escape(melhor_loja['loja'])}</span> "
@@ -1053,10 +1319,10 @@
                         <div class="barra-preenchimento" style="width: {largura_barra:.1f}%;"></div>
                     </div>
                     <div class="criterios-detalhe">
-                        <span>Menor preço ({pesos['menor_preco']*100:.0f}%): <strong>{item['score_preco']:.0f}</strong></span>
-                        <span>Entrega rápida ({pesos['entrega_rapida']*100:.0f}%): <strong>{item['score_entrega']:.0f}</strong></span>
-                        <span>Próximo de Caicó ({pesos['proximo_caico']*100:.0f}%): <strong>{item['score_caico']:.0f}</strong></span>
-                        <span>Síntese AHP: <strong>{item['nota_ahp']:.1f}/100</strong></span>
+                        <span>🧮 Nota AHP: <strong>{item['nota_ahp']:.1f}</strong></span>
+                        <span>💰 Menor Preço: <strong>{item['score_preco']:.1f}</strong></span>
+                        <span>⚡ Entrega Rápida: <strong>{item['score_entrega']:.1f}</strong></span>
+                        <span>📍 Próximo de Caicó: <strong>{item['score_caico']:.1f}</strong></span>
                     </div>
                 </div>
                 """
@@ -1067,96 +1333,73 @@
             {''.join(linhas_barras)}
         """
 
-        linhas_cards = []
-        for item in links:
-            url_segura = html_lib.escape(item["url"], quote=True)
-            linhas_cards.append(
+        links_ordenados = classificar_links(produto, links, ahp_info, preco_maximo=preco)
+        cards_lojas = []
+        for item in links_ordenados:
+            cards_lojas.append(
                 f"""
-                <a href="{url_segura}" class="loja" target="_blank" rel="noopener noreferrer">
+                <a class="loja" href="{html_lib.escape(item['url'])}" target="_blank" rel="noopener noreferrer">
                     <strong>{html_lib.escape(item['loja'])}</strong>
-                    <span>{html_lib.escape(item['cidade'])}</span>
-                    <small>Abrir pesquisa ↗</small>
+                    <span>📍 {html_lib.escape(item['cidade'])}</span>
+                    <small>Abrir busca na loja →</small>
                 </a>
                 """
             )
 
-        document.getElementById("lojas-grid").innerHTML = "".join(linhas_cards)
+        document.getElementById("lojas-grid").innerHTML = "".join(cards_lojas)
         document.getElementById("resultado-area").style.display = "block"
 
-    def ao_clicar_buscar(event):
+    def executar_busca(event=None):
         esconder_alerta()
-
         produto = document.getElementById("ent-produto").value.strip()
         marca = document.getElementById("ent-marca").value.strip()
-        preco_raw = (
-            document.getElementById("ent-preco").value.strip().replace(".", "").replace(",", ".")
+        preco_txt = (
+            document.getElementById("ent-preco")
+            .value.strip()
+            .replace("R$", "")
+            .replace(".", "")
+            .replace(",", ".")
+            .strip()
         )
         cidade_selecionada = document.getElementById("combo-cidade").value
 
         if not produto:
-            mostrar_alerta("Por favor, digite o nome do produto.", "erro")
-            document.getElementById("ent-produto").focus()
-            return
-
-        if not preco_raw:
-            mostrar_alerta("Por favor, informe o preço máximo.", "erro")
-            document.getElementById("ent-preco").focus()
+            mostrar_alerta("Informe o nome do produto para realizar a busca.")
             return
 
         try:
-            preco = float(preco_raw)
+            preco = float(preco_txt)
             if preco <= 0:
                 raise ValueError()
         except ValueError:
-            mostrar_alerta(
-                "Digite um valor válido para o preço. Exemplo: 1500 ou 1500,50",
-                "erro",
-            )
-            document.getElementById("ent-preco").focus()
+            mostrar_alerta("Informe um preço máximo válido maior que zero (ex.: 2500 ou 2500,00).")
             return
 
-        # Leitura dos julgamentos par a par do AHP
-        val_preco_entrega = float(document.getElementById("ahp-preco-entrega").value)
-        val_preco_caico = float(document.getElementById("ahp-preco-caico").value)
-        val_entrega_caico = float(document.getElementById("ahp-entrega-caico").value)
+        a_pe = float(document.getElementById("ahp-preco-entrega").value)
+        a_pc = float(document.getElementById("ahp-preco-caico").value)
+        a_ec = float(document.getElementById("ahp-entrega-caico").value)
 
-        ahp_info = calcular_ahp_criterios(
-            val_preco_entrega,
-            val_preco_caico,
-            val_entrega_caico,
-        )
-
-        if cidade_selecionada == "Todas as Cidades":
-            cidades_busca = CIDADES.copy()
-        else:
-            cidades_busca = [cidade_selecionada]
-
-        links = gerar_links(produto, marca, preco, cidades_busca)
-        links = classificar_links(produto, links, ahp_info, preco_maximo=preco)
-        renderizar_resultados(produto, marca, preco, links, ahp_info)
-
+        ahp_info = calcular_ahp_criterios(a_pe, a_pc, a_ec)
         if not ahp_info["consistente"]:
             mostrar_alerta(
-                f"Atenção: A Razão de Consistência AHP foi {ahp_info['rc']:.3f} (> 0,10). "
-                "Há leve contradição nos seus julgamentos, mas o ranking foi gerado.",
-                "erro",
-            )
-        else:
-            mostrar_alerta(
-                f"Relatório AHP gerado com sucesso ({len(links)} pesquisas para \"{produto}\" • RC = {ahp_info['rc']:.3f}).",
-                "info",
+                f"Atenção: A Razão de Consistência (RC = {ahp_info['rc']:.3f}) está acima de 0,10. "
+                "Os resultados foram calculados, mas recomenda-se revisar os julgamentos pares.",
+                tipo="info",
             )
 
-    # Popula o <select> de cidades
-    select_cidade = document.getElementById("combo-cidade")
-    for op in ["Todas as Cidades"] + CIDADES:
-        opt = document.createElement("option")
-        opt.value = op
-        opt.textContent = op
-        select_cidade.appendChild(opt)
+        links = gerar_links(produto, marca, preco, [cidade_selecionada])
+        renderizar_resultados(produto, marca, preco, links, ahp_info)
 
-    proxy_buscar = create_proxy(ao_clicar_buscar)
-    document.getElementById("btn-buscar").addEventListener("click", proxy_buscar)
+    def inicializar():
+        combo = document.getElementById("combo-cidade")
+        combo.innerHTML = "".join(
+            f'<option value="{html_lib.escape(c)}">{html_lib.escape(c)}</option>'
+            for c in CIDADES
+        )
+        btn = document.getElementById("btn-buscar")
+        btn.addEventListener("click", create_proxy(executar_busca))
+
+    inicializar()
   </script>
 </body>
 </html>
